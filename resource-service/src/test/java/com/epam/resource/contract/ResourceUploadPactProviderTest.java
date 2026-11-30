@@ -14,6 +14,7 @@ import com.epam.resource.entity.ResourceEntity;
 import com.epam.resource.dto.StorageDetails;
 import com.epam.resource.entity.StorageType;
 import com.epam.resource.repository.ResourceRepository;
+import com.epam.resource.security.StorageTokenManager;
 import com.epam.resource.service.StorageLocationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestTemplate;
@@ -65,6 +66,8 @@ public class ResourceUploadPactProviderTest {
     RestTemplate restTemplate;
     @MockitoBean
     StorageLocationService storageLocationService;
+    @MockitoBean
+    StorageTokenManager storageTokenManager;
 
     @BeforeEach
     void configureTarget(PactVerificationContext context) {

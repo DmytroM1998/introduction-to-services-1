@@ -4,6 +4,7 @@ import com.epam.resource.entity.ResourceEntity;
 import com.epam.resource.dto.StorageDetails;
 import com.epam.resource.entity.StorageType;
 import com.epam.resource.repository.ResourceRepository;
+import com.epam.resource.security.StorageTokenManager;
 import com.epam.resource.service.StorageLocationService;
 import io.restassured.module.mockmvc.RestAssuredMockMvc;
 import org.junit.jupiter.api.BeforeEach;
@@ -64,6 +65,9 @@ public abstract class BaseContractTest {
 
     @MockitoBean
     StorageLocationService storageLocationService;
+
+    @MockitoBean
+    StorageTokenManager storageTokenManager;
 
     @Autowired
     @Qualifier("resource.uploaded")
