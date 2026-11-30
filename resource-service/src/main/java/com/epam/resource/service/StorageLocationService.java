@@ -3,12 +3,16 @@ package com.epam.resource.service;
 import com.epam.resource.dto.StorageDetails;
 import com.epam.resource.entity.StorageType;
 import com.epam.resource.exception.ErrorCodeException;
+import com.epam.resource.security.StorageTokenManager;
 import com.epam.resource.tracing.TraceIdInterceptor;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -28,6 +32,7 @@ public class StorageLocationService {
 
   private final RestTemplate restTemplate;
   private final CircuitBreaker circuitBreaker;
+  private final StorageTokenManager storageTokenManager;
   private final String storagesUrl;
   private final Map<StorageType, StorageDetails> cache = new ConcurrentHashMap<>();
 
@@ -35,6 +40,7 @@ public class StorageLocationService {
       RestTemplateBuilder restTemplateBuilder,
       CircuitBreaker storageServiceCircuitBreaker,
       TraceIdInterceptor traceIdInterceptor,
+      StorageTokenManager storageTokenManager,
       @Value("${storage.service.url:http://localhost:8086}") String storageServiceUrl,
       @Value("${storage.fallback.staging.bucket:resources-staging}") String stagingBucket,
       @Value("${storage.fallback.permanent.bucket:resources-permanent}") String permanentBucket,
@@ -46,6 +52,7 @@ public class StorageLocationService {
         .additionalInterceptors(traceIdInterceptor)
         .build();
     this.circuitBreaker = storageServiceCircuitBreaker;
+    this.storageTokenManager = storageTokenManager;
     this.storagesUrl = storageServiceUrl + "/storages";
     cache.put(StorageType.STAGING, stubStorage(1L, StorageType.STAGING, stagingBucket, stagingPath));
     cache.put(StorageType.PERMANENT, stubStorage(2L, StorageType.PERMANENT, permanentBucket, permanentPath));
@@ -54,8 +61,7 @@ public class StorageLocationService {
   public StorageDetails getStorage(StorageType type) {
     try {
       //restTemplate operation can be wrapped into a RetryTemplate, but it was removed to speed up the testing
-      StorageDetails[] storageList = circuitBreaker.executeSupplier(() ->
-          restTemplate.getForObject(storagesUrl, StorageDetails[].class));
+      StorageDetails[] storageList = authorizeAndGetStorageData();
       StorageDetails storage = findStorageByType(type, storageList);
       validateStorage(storage, type);
       cache.put(type, storage);
@@ -70,6 +76,17 @@ public class StorageLocationService {
       throw new ErrorCodeException(HttpStatus.SERVICE_UNAVAILABLE.value(),
           "Storage Service is unavailable and no cached storage details exist");
     }
+  }
+  
+  private StorageDetails[] authorizeAndGetStorageData() {
+    // circuit breaker is used for consistency
+    return circuitBreaker.executeSupplier(() -> {
+      HttpHeaders headers = new HttpHeaders();
+      headers.setBearerAuth(storageTokenManager.getToken());
+      HttpEntity<Void> request = new HttpEntity<>(headers);
+      return restTemplate.exchange(
+          storagesUrl, HttpMethod.GET, request, StorageDetails[].class).getBody();
+    });
   }
 
   private static StorageDetails findStorageByType(StorageType type, StorageDetails[] storageList) {
