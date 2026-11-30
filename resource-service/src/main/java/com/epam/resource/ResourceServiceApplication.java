@@ -1,5 +1,6 @@
 package com.epam.resource;
 
+import com.epam.resource.tracing.TraceIdInterceptor;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
@@ -17,8 +18,10 @@ public class ResourceServiceApplication {
 	@LoadBalanced
 	@Primary
 	@Bean
-	public RestTemplate getRestTemplate() {
-		return new RestTemplate();
+	public RestTemplate getRestTemplate(TraceIdInterceptor traceIdInterceptor) {
+		RestTemplate restTemplate = new RestTemplate();
+		restTemplate.getInterceptors().add(traceIdInterceptor);
+		return restTemplate;
 	}
 
 }

@@ -3,13 +3,13 @@ package com.epam.resource.service;
 import com.epam.resource.dto.StorageDetails;
 import com.epam.resource.entity.StorageType;
 import com.epam.resource.exception.ErrorCodeException;
+import com.epam.resource.tracing.TraceIdInterceptor;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.HttpStatus;
-import org.springframework.retry.support.RetryTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.client.HttpServerErrorException;
@@ -34,6 +34,7 @@ public class StorageLocationService {
   public StorageLocationService(
       RestTemplateBuilder restTemplateBuilder,
       CircuitBreaker storageServiceCircuitBreaker,
+      TraceIdInterceptor traceIdInterceptor,
       @Value("${storage.service.url:http://localhost:8086}") String storageServiceUrl,
       @Value("${storage.fallback.staging.bucket:resources-staging}") String stagingBucket,
       @Value("${storage.fallback.permanent.bucket:resources-permanent}") String permanentBucket,
@@ -42,6 +43,7 @@ public class StorageLocationService {
     this.restTemplate = restTemplateBuilder
         .connectTimeout(Duration.ofSeconds(1))
         .readTimeout(Duration.ofSeconds(2))
+        .additionalInterceptors(traceIdInterceptor)
         .build();
     this.circuitBreaker = storageServiceCircuitBreaker;
     this.storagesUrl = storageServiceUrl + "/storages";

@@ -3,11 +3,11 @@ package com.epam.resource.service;
 import com.epam.resource.config.StorageServiceCircuitBreakerConfiguration;
 import com.epam.resource.dto.StorageDetails;
 import com.epam.resource.entity.StorageType;
+import com.epam.resource.tracing.TraceIdInterceptor;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.web.client.RestTemplateBuilder;
-import org.springframework.retry.support.RetryTemplate;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
 
@@ -33,6 +33,8 @@ class StorageLocationServiceTest {
     restTemplate = mock(RestTemplate.class);
     when(restTemplateBuilder.connectTimeout(any(Duration.class))).thenReturn(restTemplateBuilder);
     when(restTemplateBuilder.readTimeout(any(Duration.class))).thenReturn(restTemplateBuilder);
+    when(restTemplateBuilder.additionalInterceptors(any(TraceIdInterceptor.class)))
+        .thenReturn(restTemplateBuilder);
     when(restTemplateBuilder.build()).thenReturn(restTemplate);
     circuitBreaker = new StorageServiceCircuitBreakerConfiguration()
         .storageServiceCircuitBreaker(
@@ -45,6 +47,7 @@ class StorageLocationServiceTest {
     service = new StorageLocationService(
         restTemplateBuilder,
         circuitBreaker,
+        mock(TraceIdInterceptor.class),
         "http://storage-service",
         "staging-bucket",
         "permanent-bucket",
