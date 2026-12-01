@@ -21,6 +21,8 @@ import org.springframework.security.oauth2.server.authorization.client.Registere
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import org.springframework.security.oauth2.server.authorization.settings.TokenSettings;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -48,6 +50,11 @@ public class AuthServerConfig {
     return http.build();
   }
 
+  @Bean
+  public PasswordEncoder passwordEncoder() {
+    return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+  }
+
   /**
    * Two clients, both using client_credentials:
    * - resource-service-client - machine-to-machine, used internally by resource-service
@@ -59,7 +66,8 @@ public class AuthServerConfig {
   public RegisteredClientRepository registeredClientRepository(
       @Value("${auth-server.token.access-token-ttl-seconds}") long accessTokenTtlSeconds,
       @Value("${auth-server.client.resource-service.secret}") String resourceServiceClientSecret,
-      @Value("${auth-server.client.postman.secret}") String postmanClientSecret) {
+      @Value("${auth-server.client.postman.secret}") String postmanClientSecret,
+      PasswordEncoder passwordEncoder) {
     TokenSettings shortLivedToken = TokenSettings.builder()
         .accessTokenTimeToLive(Duration.ofSeconds(accessTokenTtlSeconds))
         .build();
@@ -67,7 +75,7 @@ public class AuthServerConfig {
     RegisteredClient resourceServiceClient = RegisteredClient
         .withId(UUID.randomUUID().toString())
         .clientId("resource-service-client")
-        .clientSecret(resourceServiceClientSecret)
+        .clientSecret(passwordEncoder.encode(resourceServiceClientSecret))
         .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
         .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
         .scope("ROLE_USER")
@@ -77,7 +85,7 @@ public class AuthServerConfig {
     RegisteredClient postmanClient = RegisteredClient
         .withId(UUID.randomUUID().toString())
         .clientId("postman-client")
-        .clientSecret(postmanClientSecret)
+        .clientSecret(passwordEncoder.encode(postmanClientSecret))
         .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
         .authorizationGrantType(AuthorizationGrantType.CLIENT_CREDENTIALS)
         .scope("ROLE_USER")

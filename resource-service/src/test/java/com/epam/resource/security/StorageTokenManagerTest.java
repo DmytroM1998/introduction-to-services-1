@@ -2,6 +2,7 @@ package com.epam.resource.security;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.oauth2.client.OAuth2AuthorizeRequest;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
 import org.springframework.security.oauth2.core.OAuth2AccessToken;
@@ -12,6 +13,7 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentCaptor.forClass;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -25,7 +27,7 @@ class StorageTokenManagerTest {
   @BeforeEach
   void setUp() {
     clientManager = mock(OAuth2AuthorizedClientManager.class);
-    storageTokenManager = new StorageTokenManager(clientManager);
+    storageTokenManager = new StorageTokenManager(clientManager, "configured-storage-client");
   }
 
   @Test
@@ -40,7 +42,11 @@ class StorageTokenManagerTest {
 
     storageTokenManager.refreshToken();
     assertThat(storageTokenManager.getToken()).isEqualTo("refreshed-token");
-    verify(clientManager, times(2)).authorize(any());
+    org.mockito.ArgumentCaptor<OAuth2AuthorizeRequest> request = forClass(OAuth2AuthorizeRequest.class);
+    verify(clientManager, times(2)).authorize(request.capture());
+    assertThat(request.getAllValues())
+        .extracting(OAuth2AuthorizeRequest::getClientRegistrationId)
+        .containsOnly("configured-storage-client");
   }
 
   @Test

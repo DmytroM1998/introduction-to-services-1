@@ -19,15 +19,18 @@ import org.springframework.stereotype.Component;
 @Component
 public class StorageTokenManager {
 
-  @Value("${spring.security.oauth2.client.registration.resource-service-client.client-id}")
-  private static String CLIENT_REGISTRATION_ID;
   private static final String PRINCIPAL_NAME = "resource-service";
 
   private final OAuth2AuthorizedClientManager clientManager;
+  private final String clientRegistrationId;
   private volatile String currentToken;
 
-  public StorageTokenManager(OAuth2AuthorizedClientManager clientManager) {
+  public StorageTokenManager(
+      OAuth2AuthorizedClientManager clientManager,
+      @Value("${spring.security.oauth2.client.registration.resource-service-client.client-id}")
+      String clientRegistrationId) {
     this.clientManager = clientManager;
+    this.clientRegistrationId = clientRegistrationId;
   }
 
   /**
@@ -61,7 +64,7 @@ public class StorageTokenManager {
 
   private String fetchToken() {
     OAuth2AuthorizeRequest request = OAuth2AuthorizeRequest
-        .withClientRegistrationId(CLIENT_REGISTRATION_ID)
+        .withClientRegistrationId(clientRegistrationId)
         .principal(PRINCIPAL_NAME)
         .build();
     OAuth2AuthorizedClient client = clientManager.authorize(request);
