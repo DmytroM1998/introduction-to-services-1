@@ -126,7 +126,10 @@ public class AuthServerConfig {
    * Resource servers use this to auto-discover the JWKS endpoint.
    */
   @Bean
-  public AuthorizationServerSettings authorizationServerSettings() {
-    return AuthorizationServerSettings.builder().build();
+  public AuthorizationServerSettings authorizationServerSettings(
+      @Value("${spring.security.oauth2.authorizationserver.issuer}") String issuer) {
+    return AuthorizationServerSettings.builder()
+        .issuer(issuer)
+        .build();
   }
 }
