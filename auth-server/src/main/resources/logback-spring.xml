@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <springProperty scope="context" name="appName" source="spring.application.name" defaultValue="auth-server"/>
+    <property name="ES_HOST" value="${ELASTICSEARCH_HOST:-localhost}"/>
+    <property name="ES_PORT" value="${ELASTICSEARCH_PORT:-9200}"/>
+
+    <!-- Attach the application identity to each logging event so dashboard queries can separate services. -->
+    <turboFilter class="com.mf.auth_server.logging.ServiceMdcTurboFilter">
+        <serviceName>${appName}</serviceName>
+    </turboFilter>
+
+    <!-- Console output stays available for local development and container logs. -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} [service=%X{service:-unknown} traceId=%X{traceId:-NONE}] - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Send structured auth-server events to the same daily Elasticsearch index used by other services. -->
+    <appender name="ELASTICSEARCH" class="com.internetitem.logback.elasticsearch.ElasticsearchAppender">
+        <url>http://${ES_HOST}:${ES_PORT}/_bulk</url>
+        <index>microservices-logs-%date{yyyy.MM.dd}</index>
+        <connectTimeout>3000</connectTimeout>
+        <readTimeout>5000</readTimeout>
+        <includeMdc>true</includeMdc>
+        <headers>
+            <header>
+                <name>Content-Type</name>
+                <value>application/json</value>
+            </header>
+        </headers>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="ELASTICSEARCH"/>
+    </root>
+</configuration>

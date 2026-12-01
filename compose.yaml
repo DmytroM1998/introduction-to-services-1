@@ -208,6 +208,8 @@ services:
       SERVER_PORT: ${AUTH_SERVER_PORT}
       AUTH_SERVER_ISSUER_URI: ${AUTH_SERVER_ISSUER_URI}
       EUREKA_SERVER_URL: http://${EUREKA_SERVER_HOST:-eureka-server}:${EUREKA_SERVER_PORT}/eureka/
+      ELASTICSEARCH_HOST: ${ELASTICSEARCH_HOST}
+      ELASTICSEARCH_PORT: ${ELASTICSEARCH_PORT}
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:$${SERVER_PORT}/actuator/health/authServerEureka"]
       interval: 10s
