@@ -24,6 +24,15 @@ public class ResourceServiceApplication {
 		RestTemplate restTemplate = new RestTemplate();
 		restTemplate.getInterceptors().add(traceIdInterceptor);
 		return restTemplate;
+		// can be done like that:
+		//        return RestClient.builder()
+		//                .requestInterceptor((request, body, execution) -> {
+		//                    String traceId = MDC.get(TracingConstants.TRACE_ID_MDC_KEY);
+		//                    if (traceId != null) {
+		//                        request.getHeaders().add(TracingConstants.TRACE_ID_HEADER, traceId);
+		//                    }
+		//                    return execution.execute(request, body);
+		//                });
 	}
 
 }
