@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "e8c239f1-e969-4a61-a271-119646fb7793",
-    "name": "Microservices Fundamentals: Module 6-7 API Tests",
+    "name": "Microservices Fundamentals: Module 6-8 API Tests",
     "description": "Generated on 2026-01-05",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "29140482"
@@ -3383,66 +3383,220 @@
       "name": "Storage Service",
       "item": [
         {
-          "name": "Get All Storages",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{api_gateway_url}}/storages",
-              "host": [
-                "{{api_gateway_url}}"
-              ],
-              "path": [
-                "storages"
-              ]
+          "name": "No Auth",
+          "item": [
+            {
+              "name": "Get All Storages",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{api_gateway_url}}/storages",
+                  "host": [
+                    "{{api_gateway_url}}"
+                  ],
+                  "path": [
+                    "storages"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Storages by id",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{api_gateway_url}}/storages?id=2",
+                  "host": [
+                    "{{api_gateway_url}}"
+                  ],
+                  "path": [
+                    "storages"
+                  ],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "2"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create new storage metadata",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"storageType\": \"PERMANENT\",\n  \"bucket\": \"resources-permanent\", //Don't change it to a custom name! Storage cannot create new S3 buckets\n  \"path\": \"resources/new-permanent/\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{api_gateway_url}}/storages",
+                  "host": [
+                    "{{api_gateway_url}}"
+                  ],
+                  "path": [
+                    "storages"
+                  ]
+                }
+              },
+              "response": []
             }
-          },
-          "response": []
+          ]
         },
         {
-          "name": "Delete Storages by id",
+          "name": "Auth present",
+          "item": [
+            {
+              "name": "Get All Storages",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{json_web_token_0wt5}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{api_gateway_url}}/storages",
+                  "host": [
+                    "{{api_gateway_url}}"
+                  ],
+                  "path": [
+                    "storages"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Delete Storages by id",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{json_web_token_14nf}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{api_gateway_url}}/storages?id=2",
+                  "host": [
+                    "{{api_gateway_url}}"
+                  ],
+                  "path": [
+                    "storages"
+                  ],
+                  "query": [
+                    {
+                      "key": "id",
+                      "value": "2"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Create new storage metadata",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{json_web_token_14nf}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"storageType\": \"PERMANENT\",\n  \"bucket\": \"resources-permanent\", //Don't change it to a custom name! Storage cannot create new S3 buckets\n  \"path\": \"resources/new-permanent/\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{api_gateway_url}}/storages",
+                  "host": [
+                    "{{api_gateway_url}}"
+                  ],
+                  "path": [
+                    "storages"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Get OAUTH2 token",
           "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{api_gateway_url}}/storages?id=2",
-              "host": [
-                "{{api_gateway_url}}"
-              ],
-              "path": [
-                "storages"
-              ],
-              "query": [
+            "auth": {
+              "type": "basic",
+              "basic": [
                 {
-                  "key": "id",
-                  "value": "2"
+                  "key": "username",
+                  "value": "postman-client",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "p-secret",
+                  "type": "string"
                 }
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Create new storage metadata",
-          "request": {
+            },
             "method": "POST",
             "header": [],
             "body": {
-              "mode": "raw",
-              "raw": "{\n  \"storageType\": \"PERMANENT\",\n  \"bucket\": \"resources-permanent\", //Don't change it to a custom name! Storage cannot create new S3 buckets\n  \"path\": \"resources/new-permanent/\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials",
+                  "type": "text"
+                },
+                {
+                  "key": "scope",
+                  "value": "ROLE_ADMIN",
+                  "type": "text"
                 }
-              }
+              ]
             },
             "url": {
-              "raw": "{{api_gateway_url}}/storages",
+              "raw": "{{api_gateway_url}}/oauth2/token",
               "host": [
                 "{{api_gateway_url}}"
               ],
               "path": [
-                "storages"
+                "oauth2",
+                "token"
               ]
             }
           },
@@ -3493,6 +3647,14 @@
     {
       "key": "song_metadata_id",
       "value": ""
+    },
+    {
+      "key": "json_web_token_0wt5",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_14nf",
+      "secret": true
     }
   ]
 }
