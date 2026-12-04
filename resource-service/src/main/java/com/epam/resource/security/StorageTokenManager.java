@@ -73,4 +73,28 @@ public class StorageTokenManager {
     }
     return client.getAccessToken().getTokenValue();
   }
+
+  /**
+   * TODO: Peer review experience
+   * Can be done like that: intercept each request to /storages endpoints and attach
+   * Bearer auth header to it.
+   */
+//  @RequiredArgsConstructor
+//  public class BearerTokenFeignInterceptor implements RequestInterceptor {
+//
+//    private static final String REGISTRATION_ID = "storage-service";
+//
+//    private final OAuth2AuthorizedClientManager authorizedClientManager;
+//
+//    @Override
+//    public void apply(RequestTemplate template) {
+//      OAuth2AuthorizeRequest request = OAuth2AuthorizeRequest.withClientRegistrationId(REGISTRATION_ID)
+//          .principal(REGISTRATION_ID)
+//          .build();
+//      OAuth2AuthorizedClient client = authorizedClientManager.authorize(request);
+//      if (client != null) {
+//        template.header(HttpHeaders.AUTHORIZATION, "Bearer " + client.getAccessToken().getTokenValue());
+//      }
+//    }
+//  }
 }
