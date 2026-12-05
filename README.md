@@ -31,6 +31,10 @@ curl -s -H 'Content-Type: application/json' \
 5. Examine this file to see the panels' data. Here is an example of a Lucene query: `name:"jvm_memory_used" AND area:"heap"`.
 6. Do similar actions for `docker/grafana/provisioning/dashboards/api-gateway-performance.json`.
 
+### Security
+
+scopes act as roles.
+jwkSource generates an RSA key pair on startup. 'storage' fetches the public key from http://localhost:8087/oauth2/jwks to validate incoming tokens.
 
 ### Installation
 
