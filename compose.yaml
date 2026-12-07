@@ -5,6 +5,9 @@
 # docker compose up -d --build --wait [--scale song-service=2] OR
 # docker compose --progress plain up -d --build
 
+# Re-build and deploy a single container:
+# docker compose up -d --build --no-deps --wait resource-service 
+
 services:
   resource-db:
     image: postgres:17-alpine

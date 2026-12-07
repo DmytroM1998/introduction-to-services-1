@@ -6,6 +6,7 @@ import com.epam.resource.entity.StorageType;
 import com.epam.resource.security.StorageTokenManager;
 import com.epam.resource.tracing.TraceIdInterceptor;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.web.client.RestTemplateBuilder;
@@ -47,6 +48,7 @@ class StorageLocationServiceTest {
     when(restTemplateBuilder.build()).thenReturn(restTemplate);
     circuitBreaker = new StorageServiceCircuitBreakerConfiguration()
         .storageServiceCircuitBreaker(
+            CircuitBreakerRegistry.ofDefaults(),
             2, 
             2, 
             50, 
