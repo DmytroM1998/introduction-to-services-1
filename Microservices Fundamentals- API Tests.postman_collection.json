@@ -18,7 +18,62 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "var responseBody = pm.response.json();\r\nif (Object.prototype.hasOwnProperty.call(responseBody, \"id\")) {\r\n    pm.collectionVariables.set(\"song_metadata_id\", responseBody.id);\r\n}\r\n\r\npm.test(\"Request URL matches expected structure\", function () {\r\n    var requestUrl = pm.request.url.toString();\r\n    var songServiceUrl = pm.variables.get(\"song_service_url\");\r\n    var expectedBaseUrl = songServiceUrl + \"/songs\";\r\n    pm.expect(requestUrl, `Expected URL to match ${expectedBaseUrl}`).to.equal(expectedBaseUrl);\r\n});\r\n\r\npm.test(\"Request body equals expected JSON object with dynamic test_id\", function () {\r\n    var requestBody = JSON.parse(pm.request.body.raw);\r\n\r\n    var expectedBody = {\r\n        \"id\": parseInt(pm.variables.get(\"test_id\")),\r\n        \"name\": \"We are the champions\",\r\n        \"artist\": \"Queen\",\r\n        \"album\": \"News of the world\",\r\n        \"duration\": \"02:59\",\r\n        \"year\": \"1977\"\r\n    };\r\n\r\n    pm.expect(requestBody, \"Request body does not match expected JSON object with dynamic test_id\")\r\n        .to.deep.equal(expectedBody);\r\n});\r\n\r\npm.test(\"Status code is 200\", function () {\r\n    pm.expect(pm.response.code, \"Expected status code to be 200\").to.equal(200);\r\n});\r\n\r\npm.test(\"Response is in JSON format\", function () {\r\n    pm.expect(pm.response.headers.get(\"Content-Type\"), \"Expected Content-Type to be 'application/json'\")\r\n        .to.equal(\"application/json\");\r\n});\r\n\r\npm.test(\"Response contains generated test_id\", function () {\r\n    var responseBody = pm.response.text();\r\n    pm.expect(responseBody, \"Expected response to contain test_id\")\r\n        .to.include(pm.variables.get(\"test_id\"));\r\n});\r\n\r\n// Validate response structure matches specification\r\npm.test(\"Response has 'id' field\", function () {\r\n    var responseBody = pm.response.json();\r\n    pm.expect(responseBody, \"Response should have 'id' property\").to.have.property(\"id\");\r\n    pm.expect(responseBody.id, \"Response id should be a number\").to.be.a(\"number\");\r\n});\r\n\r\n// Validate response has only 'id' field as per specification\r\npm.test(\"Response contains only 'id' field as per specification\", function () {\r\n    var responseBody = pm.response.json();\r\n    var keys = Object.keys(responseBody);\r\n    pm.expect(keys, \"Response should contain only 'id' field\").to.deep.equal([\"id\"]);\r\n});"
+                  "var responseBody = pm.response.json();",
+                  "if (Object.prototype.hasOwnProperty.call(responseBody, \"id\")) {",
+                  "    pm.collectionVariables.set(\"song_metadata_id\", responseBody.id);",
+                  "}",
+                  "",
+                  "pm.test(\"Request URL matches expected structure\", function () {",
+                  "    var requestUrl = pm.request.url.toString();",
+                  "    var songServiceUrl = pm.variables.get(\"song_service_url\");",
+                  "    var expectedBaseUrl = songServiceUrl + \"/songs\";",
+                  "    pm.expect(requestUrl, `Expected URL to match ${expectedBaseUrl}`).to.equal(expectedBaseUrl);",
+                  "});",
+                  "",
+                  "pm.test(\"Request body equals expected JSON object with dynamic test_id\", function () {",
+                  "    var requestBody = JSON.parse(pm.request.body.raw);",
+                  "",
+                  "    var expectedBody = {",
+                  "        \"id\": parseInt(pm.variables.get(\"test_id\")),",
+                  "        \"name\": \"We are the champions\",",
+                  "        \"artist\": \"Queen\",",
+                  "        \"album\": \"News of the world\",",
+                  "        \"duration\": \"02:59\",",
+                  "        \"year\": \"1977\"",
+                  "    };",
+                  "",
+                  "    pm.expect(requestBody, \"Request body does not match expected JSON object with dynamic test_id\")",
+                  "        .to.deep.equal(expectedBody);",
+                  "});",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.expect(pm.response.code, \"Expected status code to be 200\").to.equal(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is in JSON format\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\"), \"Expected Content-Type to be 'application/json'\")",
+                  "        .to.equal(\"application/json\");",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains generated test_id\", function () {",
+                  "    var responseBody = pm.response.text();",
+                  "    pm.expect(responseBody, \"Expected response to contain test_id\")",
+                  "        .to.include(pm.variables.get(\"test_id\"));",
+                  "});",
+                  "",
+                  "// Validate response structure matches specification",
+                  "pm.test(\"Response has 'id' field\", function () {",
+                  "    var responseBody = pm.response.json();",
+                  "    pm.expect(responseBody, \"Response should have 'id' property\").to.have.property(\"id\");",
+                  "    pm.expect(responseBody.id, \"Response id should be a number\").to.be.a(\"number\");",
+                  "});",
+                  "",
+                  "// Validate response has only 'id' field as per specification",
+                  "pm.test(\"Response contains only 'id' field as per specification\", function () {",
+                  "    var responseBody = pm.response.json();",
+                  "    var keys = Object.keys(responseBody);",
+                  "    pm.expect(keys, \"Response should contain only 'id' field\").to.deep.equal([\"id\"]);",
+                  "});"
                 ]
               }
             },
@@ -27,7 +82,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "let testId = Math.floor(100000 + Math.random() * 900000).toString();\r\npm.variables.set(\"test_id\", testId);"
+                  "let testId = Math.floor(100000 + Math.random() * 900000).toString();",
+                  "pm.variables.set(\"test_id\", testId);"
                 ]
               }
             }
@@ -38,6 +94,10 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "X-Trace-Id",
+                "value": "trace-{{$randomUUID}}"
               }
             ],
             "body": {
@@ -3464,7 +3524,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{json_web_token_0wt5}}",
+                      "value": "{{json_web_token_0w0y}}",
                       "type": "string"
                     }
                   ]
@@ -3491,7 +3551,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{json_web_token_14nf}}",
+                      "value": "{{json_web_token_0lvy}}",
                       "type": "string"
                     }
                   ]
@@ -3524,7 +3584,7 @@
                   "bearer": [
                     {
                       "key": "token",
-                      "value": "{{json_web_token_14nf}}",
+                      "value": "{{json_web_token_0lvy}}",
                       "type": "string"
                     }
                   ]
@@ -3553,6 +3613,54 @@
               "response": []
             }
           ]
+        },
+        {
+          "name": "Get OAUTH2 token service",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "resource-service-client",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "secret",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "grant_type",
+                  "value": "client_credentials",
+                  "type": "text"
+                },
+                {
+                  "key": "scope",
+                  "value": "ROLE_USER",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{api_gateway_url}}/oauth2/token",
+              "host": [
+                "{{api_gateway_url}}"
+              ],
+              "path": [
+                "oauth2",
+                "token"
+              ]
+            }
+          },
+          "response": []
         },
         {
           "name": "Get OAUTH2 token",
@@ -3584,7 +3692,7 @@
                 },
                 {
                   "key": "scope",
-                  "value": "ROLE_ADMIN",
+                  "value": "ROLE_USER",
                   "type": "text"
                 }
               ]
@@ -3597,6 +3705,30 @@
               "path": [
                 "oauth2",
                 "token"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Actuator",
+      "item": [
+        {
+          "name": "Check Circuit Breaker status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{api_gateway_url}}/resource-service/actuator/circuitbreakers",
+              "host": [
+                "{{api_gateway_url}}"
+              ],
+              "path": [
+                "resource-service",
+                "actuator",
+                "circuitbreakers"
               ]
             }
           },
@@ -3654,6 +3786,26 @@
     },
     {
       "key": "json_web_token_14nf",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0pke",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0q8e",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_066p",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0lvy",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0w0y",
       "secret": true
     }
   ]
