@@ -23,7 +23,9 @@ public class TraceIdFilter extends OncePerRequestFilter {
   protected void doFilterInternal(HttpServletRequest req, HttpServletResponse resp, FilterChain chain) throws ServletException, IOException {
     String traceId = traceContext.initTraceId(req.getHeader(TraceContext.HTTP_HEADER_TRACE_ID));
     try {
-      log.info("Handling HTTP {} {}", req.getMethod(), req.getRequestURI());
+      if (!"/health".equals(req.getServletPath())) {
+        log.info("Handling HTTP {} {}", req.getMethod(), req.getRequestURI());
+      }
       chain.doFilter(req, resp);
     } finally {
       resp.setHeader(TraceContext.HTTP_HEADER_TRACE_ID, traceId);

@@ -6,6 +6,7 @@ import com.epam.resource.dto.StorageDetails;
 import com.epam.resource.entity.StorageType;
 import com.epam.resource.service.RabbitMQService;
 import com.epam.resource.service.StorageLocationService;
+import com.epam.resource.security.StorageTokenManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -157,6 +158,9 @@ class ResourcesControllerIT {
     RabbitMQService publisher;
     @MockitoBean
     StorageLocationService storageLocationService;
+
+    @MockitoBean
+    StorageTokenManager storageTokenManager;
 
     private RabbitAdmin rabbitAdmin;
     private String notificationQueue;

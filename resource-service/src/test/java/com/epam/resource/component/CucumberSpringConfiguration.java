@@ -1,6 +1,7 @@
 package com.epam.resource.component;
 
 import com.epam.resource.repository.ResourceRepository;
+import com.epam.resource.security.StorageTokenManager;
 import com.epam.resource.service.StorageLocationService;
 import io.cucumber.spring.CucumberContextConfiguration;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -35,4 +36,7 @@ public class CucumberSpringConfiguration {
 
     @MockitoBean
     StorageLocationService storageLocationService;
+
+    @MockitoBean
+    StorageTokenManager storageTokenManager;
 }

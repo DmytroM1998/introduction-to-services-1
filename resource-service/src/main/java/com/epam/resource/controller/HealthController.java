@@ -32,8 +32,8 @@ public class HealthController {
       RestTemplateBuilder restTemplateBuilder) {
     this.eurekaClientProvider = eurekaClientProvider;
     this.restTemplate = restTemplateBuilder
-        .setConnectTimeout(Duration.ofSeconds(1))
-        .setReadTimeout(Duration.ofSeconds(1))
+        .connectTimeout(Duration.ofSeconds(1))
+        .readTimeout(Duration.ofSeconds(1))
         .build();
   }
 
