@@ -86,9 +86,10 @@ class S3BucketServiceTest {
 
         ArgumentCaptor<CopyObjectRequest> request = ArgumentCaptor.forClass(CopyObjectRequest.class);
         verify(s3).copyObject(request.capture());
-        assertThat(request.getValue().copySource()).isEqualTo("staging-bucket/incoming/staging/folder/file.mp3");
-        assertThat(request.getValue().bucket()).isEqualTo("permanent-bucket");
-        assertThat(request.getValue().key()).isEqualTo("audio/permanent/folder/file.mp3");
+        assertThat(request.getValue().sourceBucket()).isEqualTo("staging-bucket");
+        assertThat(request.getValue().sourceKey()).isEqualTo("incoming/staging/folder/file.mp3");
+        assertThat(request.getValue().destinationBucket()).isEqualTo("permanent-bucket");
+        assertThat(request.getValue().destinationKey()).isEqualTo("audio/permanent/folder/file.mp3");
         assertThat(location).isEqualTo("s3://permanent-bucket/audio/permanent/folder/file.mp3");
     }
 
